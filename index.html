@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pindahkan 2 Stik - Edisi Family 100 (300 Soal)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040b1d;
+      --bg-studio: #09173d;
+      --gold: #facc15;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d4ed8 0%, #09173d 40%, #040b1d 88%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+    }
+
+    .studio-beams {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: conic-gradient(
+        from 180deg at 50% -10%,
+        transparent 0deg,
+        rgba(56, 189, 248, 0.08) 15deg,
+        transparent 30deg,
+        transparent 150deg,
+        rgba(250, 204, 21, 0.07) 165deg,
+        transparent 180deg
+      );
+      z-index: 0;
+    }
+
+    .board-frame {
+      background: linear-gradient(145deg, #0b1f54 0%, #061233 100%);
+      border: 3px solid #facc15;
+      box-shadow:
+        0 0 25px rgba(250, 204, 21, 0.22),
+        inset 0 0 20px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Flip Card ala Family 100 */
+    .slot-card {
+      perspective: 900px;
+      height: 76px;
+      cursor: pointer;
+    }
+
+    .slot-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .slot-card.revealed .slot-inner {
+      transform: rotateX(180deg);
+    }
+
+    .slot-front,
+    .slot-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .slot-front {
+      background: linear-gradient(180deg, #1d4ed8 0%, #0f296e 100%);
+      border: 2px solid #93c5fd;
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .slot-back {
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      border: 2px solid #ffffff;
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #0f172a;
+      box-shadow: 0 4px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #a16207;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985, 0 0 15px rgba(56, 189, 248, 0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-blue:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #7f1d1d;
+      transition: transform 0.12s ease;
+    }
+    .btn-danger:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+
+    /* Interactive Matchstick Styles */
+    .stick-hitbox {
+      cursor: pointer;
+    }
+    .stick-hitbox:hover .stick-empty-line {
+      stroke: rgba(56, 189, 248, 0.65);
+      stroke-width: 7;
+    }
+    .stick-hitbox:hover .stick-active-line {
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+    }
+
+    @keyframes stickPulse {
+      0%, 100% { stroke: #38bdf8; filter: drop-shadow(0 0 6px #38bdf8); opacity: 1; }
+      50% { stroke: #ffffff; filter: drop-shadow(0 0 14px #38bdf8); opacity: 0.65; }
+    }
+    .stick-selected {
+      animation: stickPulse 0.75s infinite;
+    }
+
+    @keyframes slotPulse {
+      0%, 100% { stroke: rgba(56, 189, 248, 0.4); }
+      50% { stroke: rgba(250, 204, 21, 0.9); }
+    }
+    .slot-available {
+      animation: slotPulse 1s infinite;
+    }
+
+    @keyframes strikePop {
+      0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+      40% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+      75% { transform: scale(0.95) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0; }
+    }
+    .animate-strike {
+      animation: strikePop 0.9s ease-out forwards;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 20px 6px rgba(239, 68, 68, 0.9); }
+    }
+    .timer-urgent {
+      animation: pulseRed 0.75s infinite;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #040b1d; }
+    ::-webkit-scrollbar-thumb { background: #1d4ed8; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #facc15; }
+  </style>
+</head>
+<body class="relative">
+  <div class="studio-beams"></div>
+
+  <!-- 1. HALAMAN PEMBUKA (INTRO / WELCOME OVERLAY) -->
+  <div id="introOverlay" class="fixed inset-0 z-[10001] flex items-center justify-center bg-[#040b1d]/95 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="board-frame rounded-3xl w-full max-w-2xl p-6 sm:p-8 text-center flex flex-col gap-5 shadow-2xl my-auto">
+      <!-- Ikon Korek Api -->
+      <div class="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center shadow-[0_0_25px_rgba(250,204,21,0.5)]">
+        <svg class="w-12 h-12 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+          <path d="M4 20L16.5 7.5" stroke-linecap="round"/>
+          <circle cx="18" cy="6" r="3.2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Nama Game -->
+      <div>
+        <h1 class="font-display font-black text-3xl sm:text-5xl tracking-wider text-yellow-400 drop-shadow">
+          PINDAHKAN 2 STIK
+        </h1>
+        <p class="mt-1.5 inline-block px-4 py-1 rounded-full bg-blue-900/90 border border-sky-400/50 font-display text-xs sm:text-sm font-bold tracking-widest text-sky-200 uppercase">
+          Edisi Family 100 • 300 Soal (3 Level)
+        </p>
+      </div>
+
+      <!-- Deskripsi -->
+      <div class="rounded-2xl bg-slate-950/70 border border-sky-500/30 p-4 text-sm sm:text-base text-sky-100 leading-relaxed">
+        Selamat datang di <strong>Pindahkan 2 Stik - Edisi Family 100</strong>! Kini hadir dengan <strong>300 soal unik</strong> dalam 3 tingkat kesulitan:
+        <br/>
+        <span class="inline-block mt-2 text-xs sm:text-sm font-bold text-yellow-300">
+          Level 1: 100 Soal (5 Solusi) • Level 2: 100 Soal (4 Solusi) • Level 3: 100 Soal (3 Solusi)
+        </span>
+      </div>
+
+      <!-- Petunjuk Bermain -->
+      <div class="rounded-2xl bg-blue-950/60 border border-yellow-400/30 p-4 text-left text-xs sm:text-sm text-slate-200 space-y-2.5">
+        <div class="font-display font-bold text-yellow-300 text-sm sm:text-base tracking-wide mb-1">
+          📖 PETUNJUK BERMAIN:
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-yellow-400 font-bold">1.</span>
+          <p><strong>Pindahkan Stik Interaktif:</strong> Klik stik yang aktif (baik posisi <strong>vertikal</strong> maupun <strong>horizontal</strong>) untuk mengangkatnya, lalu klik slot kosong yang berkedip untuk meletakkannya. Kamu juga bisa mengetik jawaban pada kolom input.</p>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-yellow-400 font-bold">2.</span>
+          <p><strong>Aturan Tepat 2 Stik:</strong> Setiap soal diselesaikan dengan memindahkan <strong>tepat 2 stik korek api</strong> agar membentuk persamaan yang ada di <strong>Papan Solusi</strong>.</p>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-yellow-400 font-bold">3.</span>
+          <p><strong>Jawaban Salah:</strong> Persamaan yang <strong>tidak ada di Papan Solusi</strong> dianggap <strong>SALAH</strong> dan akan mendapatkan <strong>Strike (X)</strong>. Hati-hati, <strong>3 Strike = Game Over!</strong></p>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-yellow-400 font-bold">4.</span>
+          <p><strong>Batas Waktu:</strong> Waktu mencari setiap solusi adalah <strong>20 detik</strong>. Setiap kali berhasil membuka 1 solusi, timer akan di-reset kembali ke 20 detik!</p>
+        </div>
+      </div>
+
+      <!-- Tombol Mulai -->
+      <button
+        type="button"
+        onclick="window.closeIntro()"
+        class="btn-gold w-full sm:w-auto mx-auto px-10 py-4 rounded-2xl font-display font-black text-base sm:text-lg tracking-wider cursor-pointer"
+      >
+        🚀 MULAI BERMAIN
+      </button>
+    </div>
+  </div>
+
+  <!-- BIG STRIKE X OVERLAY -->
+  <div id="strikeOverlay" class="fixed inset-0 z-[9990] pointer-events-none hidden items-center justify-center">
+    <div id="strikeIcon" class="flex gap-4 items-center justify-center drop-shadow-[0_0_30px_rgba(239,68,68,0.95)]">
+      <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl border-8 border-red-500 bg-red-950/90 flex items-center justify-center text-red-500 font-display font-black text-8xl sm:text-9xl">
+        X
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[10002] px-5 py-3 rounded-2xl bg-slate-900/95 border-2 border-yellow-400 text-yellow-200 font-bold shadow-2xl hidden transition-all max-w-[92vw] text-center"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+
+    <!-- HEADER BAR -->
+    <header class="board-frame rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 sm:gap-4 text-center md:text-left">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-8 h-8 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 19L16 8" stroke-linecap="round"/>
+            <circle cx="17.5" cy="6.5" r="2.8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-black text-xl sm:text-2xl md:text-3xl tracking-wider text-yellow-400 drop-shadow">
+            PINDAHKAN 2 STIK
+          </h1>
+          <p class="text-xs sm:text-sm font-semibold text-sky-200 tracking-wide">
+            EDISI FAMILY 100 • 300 Soal Unik • Level 1 (5 Sol) • Level 2 (4 Sol) • Level 3 (3 Sol)
+          </p>
+        </div>
+      </div>
+
+      <!-- HEADER CONTROLS -->
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onclick="window.openIntro()"
+          class="bg-blue-900/80 hover:bg-blue-800 border border-sky-400/50 px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-1.5 transition cursor-pointer"
+          title="Lihat Petunjuk & Info Game"
+        >
+          <span>ℹ️</span>
+          <span>Info</span>
+        </button>
+        <button
+          id="btnOpenLevels"
+          type="button"
+          onclick="window.openLevelModal()"
+          class="btn-gold px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+        >
+          <span>📋</span>
+          <span>Pilih Soal (1–300)</span>
+        </button>
+        <button
+          id="btnSound"
+          type="button"
+          onclick="window.toggleSound()"
+          class="bg-blue-900/80 hover:bg-blue-800 border border-sky-400/50 px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-1.5 transition cursor-pointer"
+          title="Suara"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">Suara ON</span>
+        </button>
+        <button
+          id="btnResetProgress"
+          type="button"
+          onclick="window.openResetModal()"
+          class="bg-slate-800/80 hover:bg-red-900/70 border border-slate-500/50 px-3 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-slate-200 transition cursor-pointer"
+          title="Reset semua progres"
+        >
+          🔄 Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD: LEVEL INFO, TIMER, START/PAUSE, STRIKES -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+      <!-- Level & Progress Card -->
+      <div class="lg:col-span-4 board-frame rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-0.5">
+            <span id="currentTierBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400 text-[10px] font-display font-bold text-emerald-300 uppercase">
+              Level 1
+            </span>
+            <span class="text-xs uppercase tracking-widest text-sky-300 font-bold">Soal Aktif</span>
+          </div>
+          <div class="font-display font-black text-2xl sm:text-3xl text-white">
+            #<span id="currentLevelNum">1</span>
+            <span class="text-sm text-yellow-300 font-sans font-bold">/ 300</span>
+          </div>
+          <div class="text-xs text-emerald-300 font-semibold mt-0.5">
+            Terbuka: <span id="levelSolvedCount">0</span>/<span id="levelTotalSolutions">5</span> Solusi
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex gap-1.5">
+            <button type="button" onclick="window.prevLevel()" class="bg-blue-800 hover:bg-blue-700 border border-sky-400/40 px-3 py-1.5 rounded-lg font-bold text-sm transition cursor-pointer">◀ Prev</button>
+            <button type="button" onclick="window.nextLevel()" class="bg-blue-800 hover:bg-blue-700 border border-sky-400/40 px-3 py-1.5 rounded-lg font-bold text-sm transition cursor-pointer">Next ▶</button>
+          </div>
+          <div class="text-[11px] text-right text-sky-200">
+            Total Global: <span id="globalSolvedText" class="text-yellow-300 font-bold">0/1200</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer & Start/Pause Card -->
+      <div class="lg:col-span-5 board-frame rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="timerBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950 border-4 border-yellow-400 flex flex-col items-center justify-center shrink-0 transition-all">
+            <span id="timerValue" class="font-display font-black text-2xl sm:text-3xl text-yellow-300 leading-none">20</span>
+            <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">detik</span>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-sky-300 font-bold">Status Timer</div>
+            <div id="timerStatusText" class="font-extrabold text-base sm:text-lg text-yellow-200">Siap / Dijeda</div>
+            <div class="w-36 sm:w-44 h-2 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+              <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+        <button
+          id="btnStartPause"
+          type="button"
+          onclick="window.toggleStartPause()"
+          class="btn-gold w-full sm:w-auto px-5 py-3 rounded-xl font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="startPauseIcon">▶️</span>
+          <span id="startPauseLabel">START</span>
+        </button>
+      </div>
+
+      <!-- Strikes / Lives Card -->
+      <div class="lg:col-span-3 board-frame rounded-2xl p-4 flex items-center justify-between lg:flex-col lg:justify-center gap-2">
+        <div class="text-xs uppercase tracking-widest text-sky-300 font-bold">Kesalahan (Strike)</div>
+        <div id="strikesContainer" class="flex items-center gap-2">
+          <div class="strike-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-slate-600 bg-slate-900/80 flex items-center justify-center font-display font-black text-xl text-slate-600">X</div>
+          <div class="strike-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-slate-600 bg-slate-900/80 flex items-center justify-center font-display font-black text-xl text-slate-600">X</div>
+          <div class="strike-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-slate-600 bg-slate-900/80 flex items-center justify-center font-display font-black text-xl text-slate-600">X</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- MAIN STAGE: SIDE-BY-SIDE -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- LEFT COLUMN (lg:col-span-7): MATCHSTICK PUZZLE & INPUT -->
+      <div class="lg:col-span-7 board-frame rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-display font-bold text-base sm:text-xl text-yellow-300 tracking-wide">
+              🔥 PERSAMAAN KOREK API
+            </h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="moveCounterBadge" class="px-3 py-1 rounded-full bg-amber-500/20 border border-yellow-400/60 text-xs font-bold text-yellow-200 whitespace-nowrap">
+                Stik Dipindahkan: 0 / 2
+              </span>
+            </div>
+          </div>
+
+          <!-- Large Interactive SVG Matchstick Canvas Box -->
+          <div class="relative rounded-2xl bg-gradient-to-b from-slate-950 via-[#071330] to-slate-950 border-2 border-sky-500/40 p-4 sm:p-7 flex flex-col items-center justify-center min-h-[225px] shadow-inner select-none">
+            <div id="matchstickContainer" class="w-full flex items-center justify-center"></div>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div id="rawEquationBadge" class="px-5 py-1.5 rounded-full bg-slate-900/90 border border-yellow-400/40 font-display text-base sm:text-lg tracking-widest text-yellow-200">
+                6 + 4 = 4
+              </div>
+              <button
+                type="button"
+                onclick="window.resetSticks()"
+                class="bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-200 px-3.5 py-1.5 rounded-full font-bold text-xs transition cursor-pointer"
+                title="Kembalikan posisi stik ke soal awal"
+              >
+                ↺ Reset Stik
+              </button>
+              <button
+                id="btnCheckSticks"
+                type="button"
+                onclick="window.checkMovedSticks()"
+                class="hidden btn-gold px-4 py-1.5 rounded-full font-extrabold text-xs cursor-pointer"
+              >
+                ✓ Cek Jawaban Stik
+              </button>
+            </div>
+          </div>
+
+          <p id="interactiveHint" class="text-xs sm:text-sm text-sky-200 bg-blue-950/60 border border-sky-500/30 rounded-xl px-4 py-3 leading-relaxed">
+            💡 <strong>Klik stik aktif</strong> (vertikal/horizontal) untuk mengangkat, lalu <strong>klik slot kosong</strong> untuk meletakkannya. Pindahkan tepat <strong>2 stik</strong> agar sesuai dengan Papan Solusi.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <!-- GUESS INPUT FORM -->
+          <form id="guessForm" onsubmit="return window.handleGuessSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="guessInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Atau ketik persamaan jawaban, mis: 8-4=4"
+              class="flex-1 px-4 py-3.5 rounded-xl bg-slate-950 border-2 border-sky-400/60 focus:border-yellow-400 focus:outline-none text-white font-display tracking-wider text-base sm:text-lg placeholder:font-sans placeholder:text-slate-500"
+            />
+            <button type="submit" class="btn-blue px-7 py-3.5 rounded-xl font-black text-sm sm:text-base tracking-wide whitespace-nowrap cursor-pointer">
+              KIRIM
+            </button>
+          </form>
+
+          <!-- HOST / QUICK CONTROLS -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-sky-500/20">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="window.triggerManualStrike()" class="btn-danger px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                <span>✖</span> Salah / Tetot (X)
+              </button>
+              <button type="button" onclick="window.openResetModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-500/50 text-slate-200 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                🔄 Reset
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="window.revealNextSolution()" class="bg-amber-500/20 hover:bg-amber-500/35 border border-yellow-400/60 text-yellow-200 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer">
+                👁 Buka 1 Jawaban
+              </button>
+              <button type="button" onclick="window.revealAllSolutions()" class="bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer">
+                ✨ Buka Semua
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (lg:col-span-5): FAMILY 100 SOLUTION BOARD -->
+      <div class="lg:col-span-5 board-frame rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 id="boardTitle" class="font-display font-bold text-base sm:text-lg text-yellow-300 tracking-wide">
+              📺 PAPAN 5 SOLUSI
+            </h2>
+            <span class="text-xs font-semibold text-sky-200 whitespace-nowrap">
+              Klik slot untuk buka
+            </span>
+          </div>
+
+          <div id="solutionsBoard" class="flex flex-col gap-3">
+            <!-- Flip cards injected dynamically -->
+          </div>
+        </div>
+
+        <div id="levelCompleteBanner" class="hidden mt-2 rounded-2xl bg-gradient-to-r from-emerald-600/30 via-yellow-500/25 to-emerald-600/30 border-2 border-yellow-400 p-4 text-center">
+          <div class="font-display font-black text-base sm:text-lg text-yellow-300">
+            🎉 SEMUA SOLUSI TERBUKA!
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-100 mt-1">
+            Progres soal ini tersimpan permanen.
+          </p>
+          <button type="button" onclick="window.nextLevel()" class="btn-gold mt-3 px-5 py-2 rounded-xl font-extrabold text-sm cursor-pointer">
+            Lanjut Soal Berikutnya ▶
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: PILIH SOAL 1–300 -->
+  <div
+    id="levelModal"
+    class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6"
+    onclick="if (event.target === this) window.closeLevelModal()"
+  >
+    <div class="board-frame rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-yellow-400/30 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display font-black text-xl sm:text-2xl text-yellow-300">PILIH SOAL (1–300)</h3>
+          <p class="text-xs sm:text-sm text-sky-200">300 soal unik terbagi dalam 3 level. Semua soal terbuka bebas.</p>
+        </div>
+        <button
+          type="button"
+          onclick="window.closeLevelModal()"
+          class="bg-slate-800 hover:bg-red-600 text-white w-10 h-10 rounded-xl font-black text-lg transition cursor-pointer flex items-center justify-center"
+          aria-label="Tutup daftar soal"
+        >✕</button>
+      </div>
+      <!-- TABS LEVEL 1, 2, 3 -->
+      <div class="px-4 pt-3 pb-2 flex flex-wrap gap-2 border-b border-sky-500/20 bg-slate-950/40">
+        <button id="tabTier1" type="button" onclick="window.setModalTier(1)" class="px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+          Level 1 (1–100) • 5 Solusi
+        </button>
+        <button id="tabTier2" type="button" onclick="window.setModalTier(2)" class="px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+          Level 2 (101–200) • 4 Solusi
+        </button>
+        <button id="tabTier3" type="button" onclick="window.setModalTier(3)" class="px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+          Level 3 (201–300) • 3 Solusi
+        </button>
+      </div>
+      <!-- GRID SOAL -->
+      <div id="levelGrid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-2.5">
+        <!-- Buttons injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI RESET PROGRES -->
+  <div
+    id="resetModal"
+    class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
+    onclick="if (event.target === this) window.closeResetModal()"
+  >
+    <div class="board-frame rounded-3xl w-full max-w-md p-6 text-center flex flex-col gap-4 shadow-2xl">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-red-500/20 border-2 border-red-400 flex items-center justify-center text-3xl">
+        ⚠️
+      </div>
+      <h3 class="font-display font-black text-xl text-yellow-300">Reset Semua Progres?</h3>
+      <p class="text-sm text-sky-100 leading-relaxed">
+        Tindakan ini akan menghapus seluruh solusi yang sudah terbuka dari Soal 1 hingga 300 dan mengembalikan progres ke awal.
+      </p>
+      <div class="flex gap-3 justify-center pt-2">
+        <button
+          type="button"
+          onclick="window.closeResetModal()"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-500 px-5 py-2.5 rounded-xl font-bold text-sm text-slate-200 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onclick="window.confirmResetProgress()"
+          class="btn-danger px-5 py-2.5 rounded-xl font-extrabold text-sm cursor-pointer"
+        >
+          Ya, Reset Semua
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. KONFIGURASI 7-SEGMENT & OPERATOR
+      // ============================================================
+      // Urutan segmen angka: [a(top), b(tr), c(br), d(bottom), e(bl), f(tl), g(mid)]
+      const DIGIT_SEGMENTS = {
+        '0': [1, 1, 1, 1, 1, 1, 0],
+        '1': [0, 1, 1, 0, 0, 0, 0],
+        '2': [1, 1, 0, 1, 1, 0, 1],
+        '3': [1, 1, 1, 1, 0, 0, 1],
+        '4': [0, 1, 1, 0, 0, 1, 1],
+        '5': [1, 0, 1, 1, 0, 1, 1],
+        '6': [1, 0, 1, 1, 1, 1, 1],
+        '7': [1, 1, 1, 0, 0, 0, 0],
+        '8': [1, 1, 1, 1, 1, 1, 1],
+        '9': [1, 1, 1, 1, 0, 1, 1]
+      };
+
+      // Urutan segmen operator: [h(horizontal), v(vertical)]
+      const OP_SEGMENTS = {
+        '+': [1, 1],
+        '-': [1, 0]
+      };
+
+      // '=' selalu 2 segmen horizontal statis (tidak bisa dipindahkan agar persamaan tetap valid)
+      const EQ_SEGMENTS = {
+        '=': [1, 1]
+      };
+
+      // Precompute hamming distance & diff antara dua digit
+      function diffArrays(a, b) {
+        let removed = 0;
+        let added = 0;
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] === 1 && b[i] === 0) removed++;
+          if (a[i] === 0 && b[i] === 1) added++;
+        }
+        return { removed, added };
+      }
+
+      // Representasi 5 token: [d1, op, d2, '=', d3]
+      function parseEqToSticks(eqStr) {
+        const clean = eqStr.replace(/\s+/g, '');
+        if (clean.length !== 5 || clean[3] !== '=') return null;
+        const d1 = DIGIT_SEGMENTS[clean[0]];
+        const op = OP_SEGMENTS[clean[1]];
+        const d2 = DIGIT_SEGMENTS[clean[2]];
+        const d3 = DIGIT_SEGMENTS[clean[4]];
+        if (!d1 || !op || !d2 || !d3) return null;
+        return [
+          [...d1],
+          [...op],
+          [...d2],
+          [1, 1],
+          [...d3]
+        ];
+      }
+
+      function sticksToEq(state) {
+        const matchKey = (arr, map) => {
+          for (const k in map) {
+            const m = map[k];
+            if (m.length === arr.length && m.every((v, i) => v === arr[i])) return k;
+          }
+          return null;
+        };
+        const c0 = matchKey(state[0], DIGIT_SEGMENTS);
+        const c1 = matchKey(state[1], OP_SEGMENTS);
+        const c2 = matchKey(state[2], DIGIT_SEGMENTS);
+        const c4 = matchKey(state[4], DIGIT_SEGMENTS);
+        if (c0 === null || c1 === null || c2 === null || c4 === null) return null;
+        return `${c0}${c1}${c2}=${c4}`;
+      }
+
+      function formatEq(eq) {
+        return eq.replace(/([+-=])/g, ' $1 ');
+      }
+
+      function countStickDiff(stateA, stateB) {
+        let removed = 0;
+        let added = 0;
+        for (let t = 0; t < stateA.length; t++) {
+          const d = diffArrays(stateA[t], stateB[t]);
+          removed += d.removed;
+          added += d.added;
+        }
+        return { removed, added };
+      }
+
+      function isMathematicallyValid(eq) {
+        const a = parseInt(eq[0], 10);
+        const op = eq[1];
+        const b = parseInt(eq[2], 10);
+        const c = parseInt(eq[4], 10);
+        if (op === '+') return a + b === c;
+        if (op === '-') return a - b === c;
+        return false;
+      }
+
+      // ============================================================
+      // 2. GENERATOR 300 SOAL UNIK & VALID SECARA MATEMATIS
+      // ============================================================
+      const ALL_VALID_EQS = [];
+      for (let a = 0; a <= 9; a++) {
+        for (let b = 0; b <= 9; b++) {
+          if (a + b <= 9) {
+            ALL_VALID_EQS.push({ eq: `${a}+${b}=${a + b}`, state: parseEqToSticks(`${a}+${b}=${a + b}`) });
+          }
+          if (a - b >= 0) {
+            ALL_VALID_EQS.push({ eq: `${a}-${b}=${a - b}`, state: parseEqToSticks(`${a}-${b}=${a - b}`) });
+          }
+        }
+      }
+
+      function find2StickSolutions(startState, startEq) {
+        const sols = [];
+        for (let i = 0; i < ALL_VALID_EQS.length; i++) {
+          const cand = ALL_VALID_EQS[i];
+          if (cand.eq === startEq) continue;
+          const diff = countStickDiff(startState, cand.state);
+          if (diff.removed === 2 && diff.added === 2) {
+            sols.push(cand.eq);
+          }
+        }
+        return sols;
+      }
+
+      function generate300Levels() {
+        const tier1Candidates = []; // >= 5 solusi
+        const tier2Candidates = []; // >= 4 solusi
+        const tier3Candidates = []; // >= 3 solusi
+
+        // Scan kombinasi persamaan yang tidak valid (atau valid tapi punya banyak solusi pindah 2 stik)
+        const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        const ops = ['+', '-'];
+        const seen = new Set();
+
+        for (let oi = 0; oi < ops.length; oi++) {
+          for (let a = 0; a <= 9; a++) {
+            for (let b = 0; b <= 9; b++) {
+              for (let c = 0; c <= 9; c++) {
+                // Prioritaskan persamaan awal yang salah agar lebih seru
+                const eq = `${a}${ops[oi]}${b}=${c}`;
+                if (seen.has(eq)) continue;
+                seen.add(eq);
+                if (isMathematicallyValid(eq)) continue;
+
+                const st = parseEqToSticks(eq);
+                const sols = find2StickSolutions(st, eq);
+                if (sols.length >= 5) {
+                  tier1Candidates.push({ eq, sols: sols.slice(0, 5), tier: 1 });
+                } else if (sols.length === 4) {
+                  tier2Candidates.push({ eq, sols: sols.slice(0, 4), tier: 2 });
+                } else if (sols.length === 3) {
+                  tier3Candidates.push({ eq, sols: sols.slice(0, 3), tier: 3 });
+                }
+              }
+            }
+          }
+        }
+
+        // Jika jumlah kandidat di tier 2/3 kurang dari 100, ambil dari pool lebih tinggi & potong solusinya
+        const sortByVariety = (arr) => arr.sort((x, y) => {
+          const scoreX = (parseInt(x.eq[0], 10) * 7 + parseInt(x.eq[2], 10) * 13 + parseInt(x.eq[4], 10) * 17) % 97;
+          const scoreY = (parseInt(y.eq[0], 10) * 7 + parseInt(y.eq[2], 10) * 13 + parseInt(y.eq[4], 10) * 17) % 97;
+          return scoreX - scoreY;
+        });
+
+        sortByVariety(tier1Candidates);
+        sortByVariety(tier2Candidates);
+        sortByVariety(tier3Candidates);
+
+        const usedEqs = new Set();
+        const levels = [];
+
+        const takeUnique = (targetCount, primary, fallback, solLimit, tierNum) => {
+          const picked = [];
+          const pushFrom = (source) => {
+            for (let i = 0; i < source.length && picked.length < targetCount; i++) {
+              const item = source[i];
+              if (usedEqs.has(item.eq)) continue;
+              usedEqs.add(item.eq);
+              picked.push({
+                id: levels.length + picked.length + 1,
+                tier: tierNum,
+                equation: item.eq,
+                solutions: item.sols.slice(0, solLimit),
+                initialState: parseEqToSticks(item.eq)
+              });
+            }
+          };
+          pushFrom(primary);
+          if (picked.length < targetCount && fallback) pushFrom(fallback);
+          return picked;
+        };
+
+        const t1 = takeUnique(100, tier1Candidates, null, 5, 1);
+        levels.push(...t1);
+        const t2 = takeUnique(100, tier2Candidates, tier1Candidates, 4, 2);
+        levels.push(...t2);
+        const t3 = takeUnique(100, tier3Candidates, tier2Candidates.concat(tier1Candidates), 3, 3);
+        levels.push(...t3);
+
+        return levels;
+      }
+
+      const LEVELS = generate300Levels();
+      const TOTAL_GLOBAL_SOLUTIONS = LEVELS.reduce((acc, lvl) => acc + lvl.solutions.length, 0);
+
+      // ============================================================
+      // 3. WEB AUDIO API (EFEK SUARA TANPA FILE EKSTERNAL)
+      // ============================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      }
+
+      function sfxClick() { playTone(520, 0.06, 'triangle', 0.1); }
+      function sfxPickup() { playTone(620, 0.08, 'sine', 0.12); playTone(840, 0.08, 'sine', 0.08, 0.04); }
+      function sfxPlace() { playTone(440, 0.08, 'triangle', 0.12); playTone(320, 0.06, 'triangle', 0.08, 0.03); }
+      function sfxCorrect() {
+        playTone(523.25, 0.12, 'triangle', 0.14, 0);
+        playTone(659.25, 0.12, 'triangle', 0.14, 0.08);
+        playTone(783.99, 0.2, 'triangle', 0.16, 0.16);
+        playTone(1046.5, 0.35, 'sine', 0.15, 0.26);
+      }
+      function sfxStrike() {
+        playTone(165, 0.25, 'sawtooth', 0.16, 0);
+        playTone(125, 0.45, 'sawtooth', 0.18, 0.14);
+      }
+      function sfxWinLevel() {
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, i === 5 ? 0.45 : 0.14, 'triangle', 0.16, i * 0.1);
+        });
+      }
+      function sfxTick() { playTone(880, 0.03, 'square', 0.04); }
+
+      // ============================================================
+      // 4. STATE & LOCALSTORAGE
+      // ============================================================
+      const STORAGE_KEY = 'pindahkan_2_stik_f100_v1';
+      const MAX_TIME = 20;
+
+      let state = {
+        currentLevelIndex: 0,
+        solvedByLevel: {}, // { [levelId]: [solutionIndex, ...] }
+        strikes: 0,
+        timer: MAX_TIME,
+        timerRunning: false,
+        timerInterval: null,
+        modalTier: 1,
+        // Interactive stick state
+        currentSticks: [],
+        selectedStick: null, // { tokenIdx, segIdx }
+        pickedFrom: [] // queue untuk melacak stik yang diangkat jika perlu
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.solvedByLevel = parsed.solvedByLevel || {};
+              if (typeof parsed.currentLevelIndex === 'number' && parsed.currentLevelIndex >= 0 && parsed.currentLevelIndex < LEVELS.length) {
+                state.currentLevelIndex = parsed.currentLevelIndex;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Gagal memuat progres:', e);
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            solvedByLevel: state.solvedByLevel,
+            currentLevelIndex: state.currentLevelIndex
+          }));
+        } catch (e) {
+          console.warn('Gagal menyimpan progres:', e);
+        }
+      }
+
+      function getCurrentLevel() {
+        return LEVELS[state.currentLevelIndex];
+      }
+
+      function getSolvedSet(levelId) {
+        if (!state.solvedByLevel[levelId]) state.solvedByLevel[levelId] = [];
+        return state.solvedByLevel[levelId];
+      }
+
+      function countGlobalSolved() {
+        let total = 0;
+        for (const lvlId in state.solvedByLevel) {
+          if (Array.isArray(state.solvedByLevel[lvlId])) {
+            total += state.solvedByLevel[lvlId].length;
+          }
+        }
+        return total;
+      }
+
+      // ============================================================
+      // 5. TOAST & STRIKE OVERLAY
+      // ============================================================
+      let toastTimeout = null;
+      function showToast(message, type = 'info') {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[10002] px-5 py-3 rounded-2xl font-bold shadow-2xl transition-all max-w-[92vw] text-center border-2';
+        if (type === 'success') {
+          el.classList.add('bg-emerald-950/95', 'border-emerald-400', 'text-emerald-200');
+        } else if (type === 'error') {
+          el.classList.add('bg-red-950/95', 'border-red-400', 'text-red-200');
+        } else {
+          el.classList.add('bg-slate-900/95', 'border-yellow-400', 'text-yellow-200');
+        }
+        el.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      function showStrikeOverlay() {
+        const overlay = document.getElementById('strikeOverlay');
+        const icon = document.getElementById('strikeIcon');
+        if (!overlay || !icon) return;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        icon.classList.remove('animate-strike');
+        void icon.offsetWidth; // trigger reflow
+        icon.classList.add('animate-strike');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }, 900);
+      }
+
+      // ============================================================
+      // 6. TIMER & STRIKE LOGIC
+      // ============================================================
+      function updateTimerUI() {
+        const valEl = document.getElementById('timerValue');
+        const barEl = document.getElementById('timerBar');
+        const boxEl = document.getElementById('timerBox');
+        const statusEl = document.getElementById('timerStatusText');
+        const iconEl = document.getElementById('startPauseIcon');
+        const labelEl = document.getElementById('startPauseLabel');
+
+        valEl.textContent = state.timer;
+        const pct = Math.max(0, (state.timer / MAX_TIME) * 100);
+        barEl.style.width = `${pct}%`;
+
+        if (state.timer <= 5 && state.timerRunning) {
+          boxEl.classList.add('timer-urgent');
+        } else {
+          boxEl.classList.remove('timer-urgent');
+        }
+
+        if (state.timerRunning) {
+          statusEl.textContent = 'Sedang Berjalan...';
+          statusEl.className = 'font-extrabold text-base sm:text-lg text-emerald-300';
+          iconEl.textContent = '⏸️';
+          labelEl.textContent = 'PAUSE';
+        } else {
+          statusEl.textContent = state.timer === 0 ? 'Waktu Habis!' : 'Siap / Dijeda';
+          statusEl.className = state.timer === 0
+            ? 'font-extrabold text-base sm:text-lg text-red-400'
+            : 'font-extrabold text-base sm:text-lg text-yellow-200';
+          iconEl.textContent = '▶️';
+          labelEl.textContent = state.timer === 0 ? 'ULANG' : 'START';
+        }
+      }
+
+      function stopTimer() {
+        state.timerRunning = false;
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        updateTimerUI();
+      }
+
+      function resetTimer(keepRunning = false) {
+        state.timer = MAX_TIME;
+        if (!keepRunning) {
+          stopTimer();
+        } else {
+          updateTimerUI();
+        }
+      }
+
+      function startTimer() {
+        if (state.timer <= 0) state.timer = MAX_TIME;
+        if (state.timerRunning) return;
+        state.timerRunning = true;
+        updateTimerUI();
+        state.timerInterval = setInterval(() => {
+          state.timer--;
+          if (state.timer <= 5 && state.timer > 0) sfxTick();
+          updateTimerUI();
+          if (state.timer <= 0) {
+            stopTimer();
+            registerStrike('⏰ Waktu Habis! Tetot (X)');
+          }
+        }, 1000);
+      }
+
+      function updateStrikesUI() {
+        const slots = document.querySelectorAll('#strikesContainer .strike-slot');
+        slots.forEach((slot, idx) => {
+          if (idx < state.strikes) {
+            slot.className = 'strike-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-red-400 bg-red-600/90 flex items-center justify-center font-display font-black text-xl text-white shadow-[0_0_12px_rgba(239,68,68,0.8)]';
+          } else {
+            slot.className = 'strike-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-slate-600 bg-slate-900/80 flex items-center justify-center font-display font-black text-xl text-slate-600';
+          }
+        });
+      }
+
+      function registerStrike(reason = '❌ Jawaban Salah! Tetot (X)') {
+        sfxStrike();
+        showStrikeOverlay();
+        state.strikes = Math.min(3, state.strikes + 1);
+        updateStrikesUI();
+
+        if (state.strikes >= 3) {
+          stopTimer();
+          showToast('💥 3 STRIKE! GAME OVER! Strike di-reset untuk mencoba lagi.', 'error');
+          setTimeout(() => {
+            state.strikes = 0;
+            updateStrikesUI();
+            resetTimer(false);
+          }, 1800);
+        } else {
+          showToast(`${reason} (${state.strikes}/3 Strike)`, 'error');
+        }
+      }
+
+      // ============================================================
+      // 7. RENDER SVG KOREK API INTERAKTIF
+      // ============================================================
+      function cloneSticks(st) {
+        return st.map(arr => [...arr]);
+      }
+
+      function getMovedCount() {
+        const lvl = getCurrentLevel();
+        const diff = countStickDiff(lvl.initialState, state.currentSticks);
+        return diff;
+      }
+
+      function renderStickLine(x1, y1, x2, y2, active, isSelected, isAvailableTarget, tokenIdx, segIdx, isStatic = false) {
+        const isHoriz = Math.abs(y1 - y2) < 1;
+        // Kepala korek api merah di salah satu ujung
+        const headX = isHoriz ? x2 : x1;
+        const headY = isHoriz ? y1 : y1;
+
+        const clsLine = active
+          ? `stick-active-line ${isSelected ? 'stick-selected' : ''}`
+          : `stick-empty-line ${isAvailableTarget ? 'slot-available' : ''}`;
+
+        const strokeColor = active
+          ? (isSelected ? '#38bdf8' : '#f59e0b')
+          : (isAvailableTarget ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.16)');
+
+        const strokeDash = active ? '' : 'stroke-dasharray="5,5"';
+        const strokeWidth = active ? 9 : 6;
+
+        const clickAttr = isStatic
+          ? ''
+          : `onclick="window.handleStickClick(${tokenIdx}, ${segIdx})"`;
+
+        const hitboxClass = isStatic ? '' : 'stick-hitbox';
+
+        return `
+          <g class="${hitboxClass}" ${clickAttr}>
+            <!-- Area klik lebar supaya nyaman di sentuh / klik -->
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="24" stroke-linecap="round" />
+            <!-- Batang korek api / slot kosong -->
+            <line class="${clsLine}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" ${strokeDash} />
+            ${active && !isSelected ? `
+              <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fde68a" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+              <circle cx="${headX}" cy="${headY}" r="6.2" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+            ` : ''}
+            ${active && isSelected ? `
+              <circle cx="${headX}" cy="${headY}" r="6.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" />
+            ` : ''}
+          </g>
+        `;
+      }
+
+      function renderDigitSVG(tokenIdx, xOffset, segs, hasSelection) {
+        // Dimensi digit: lebar 68, tinggi 120
+        const coords = [
+          [xOffset + 12, 16, xOffset + 56, 16],   // 0: a (top)
+          [xOffset + 60, 22, xOffset + 60, 62],   // 1: b (top-right)
+          [xOffset + 60, 72, xOffset + 60, 112],  // 2: c (bottom-right)
+          [xOffset + 12, 118, xOffset + 56, 118], // 3: d (bottom)
+          [xOffset + 8, 72, xOffset + 8, 112],    // 4: e (bottom-left)
+          [xOffset + 8, 22, xOffset + 8, 62],     // 5: f (top-left)
+          [xOffset + 12, 67, xOffset + 56, 67]    // 6: g (middle)
+        ];
+
+        return coords.map((c, segIdx) => {
+          const active = segs[segIdx] === 1;
+          const isSelected = state.selectedStick && state.selectedStick.tokenIdx === tokenIdx && state.selectedStick.segIdx === segIdx;
+          const isTarget = !active && hasSelection;
+          return renderStickLine(c[0], c[1], c[2], c[3], active, isSelected, isTarget, tokenIdx, segIdx, false);
+        }).join('');
+      }
+
+      function renderOpSVG(tokenIdx, xOffset, segs, hasSelection) {
+        // Operator + atau - di tengah
+        const hCoords = [xOffset + 6, 67, xOffset + 46, 67];
+        const vCoords = [xOffset + 26, 47, xOffset + 26, 87];
+        const hActive = segs[0] === 1;
+        const vActive = segs[1] === 1;
+        const hSel = state.selectedStick && state.selectedStick.tokenIdx === tokenIdx && state.selectedStick.segIdx === 0;
+        const vSel = state.selectedStick && state.selectedStick.tokenIdx === tokenIdx && state.selectedStick.segIdx === 1;
+        return (
+          renderStickLine(hCoords[0], hCoords[1], hCoords[2], hCoords[3], hActive, hSel, !hActive && hasSelection, tokenIdx, 0, false) +
+          renderStickLine(vCoords[0], vCoords[1], vCoords[2], vCoords[3], vActive, vSel, !vActive && hasSelection, tokenIdx, 1, false)
+        );
+      }
+
+      function renderEqSVG(xOffset) {
+        return (
+          renderStickLine(xOffset + 6, 56, xOffset + 46, 56, true, false, false, 3, 0, true) +
+          renderStickLine(xOffset + 6, 78, xOffset + 46, 78, true, false, false, 3, 1, true)
+        );
+      }
+
+      function renderMatchsticks() {
+        const container = document.getElementById('matchstickContainer');
+        const hasSelection = state.selectedStick !== null;
+
+        const svg = `
+          <svg viewBox="0 0 430 136" class="w-full max-w-[460px] h-auto overflow-visible">
+            ${renderDigitSVG(0, 12, state.currentSticks[0], hasSelection)}
+            ${renderOpSVG(1, 98, state.currentSticks[1], hasSelection)}
+            ${renderDigitSVG(2, 168, state.currentSticks[2], hasSelection)}
+            ${renderEqSVG(254)}
+            ${renderDigitSVG(4, 324, state.currentSticks[4], hasSelection)}
+          </svg>
+        `;
+        container.innerHTML = svg;
+
+        const diff = getMovedCount();
+        const badge = document.getElementById('moveCounterBadge');
+        const btnCheck = document.getElementById('btnCheckSticks');
+        const rawBadge = document.getElementById('rawEquationBadge');
+
+        const currentEq = sticksToEq(state.currentSticks);
+        rawBadge.textContent = currentEq ? formatEq(currentEq) : 'Bentuk Belum Valid';
+
+        const movedDisplay = Math.max(diff.removed, diff.added);
+        badge.textContent = `Stik Dipindahkan: ${movedDisplay} / 2`;
+
+        if (diff.removed === 2 && diff.added === 2) {
+          badge.className = 'px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-xs font-bold text-emerald-200 whitespace-nowrap';
+          btnCheck.classList.remove('hidden');
+        } else {
+          badge.className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-yellow-400/60 text-xs font-bold text-yellow-200 whitespace-nowrap';
+          btnCheck.classList.add('hidden');
+        }
+      }
+
+      window.handleStickClick = function (tokenIdx, segIdx) {
+        if (tokenIdx === 3) return; // '=' statis
+        const active = state.currentSticks[tokenIdx][segIdx] === 1;
+
+        if (!state.selectedStick) {
+          if (!active) {
+            showToast('Pilih stik yang menyala (aktif) terlebih dahulu untuk diangkat.', 'info');
+            return;
+          }
+          sfxPickup();
+          state.selectedStick = { tokenIdx, segIdx };
+          renderMatchsticks();
+        } else {
+          // Klik stik yang sama -> batal angkat
+          if (state.selectedStick.tokenIdx === tokenIdx && state.selectedStick.segIdx === segIdx) {
+            sfxClick();
+            state.selectedStick = null;
+            renderMatchsticks();
+            return;
+          }
+          // Klik stik aktif lain -> ganti pilihan
+          if (active) {
+            sfxPickup();
+            state.selectedStick = { tokenIdx, segIdx };
+            renderMatchsticks();
+            return;
+          }
+          // Pindahkan stik ke slot kosong
+          const src = state.selectedStick;
+          state.currentSticks[src.tokenIdx][src.segIdx] = 0;
+          state.currentSticks[tokenIdx][segIdx] = 1;
+          state.selectedStick = null;
+          sfxPlace();
+          renderMatchsticks();
+
+          // Jika sudah tepat 2 stik dipindahkan, cek otomatis jika valid
+          const diff = getMovedCount();
+          if (diff.removed === 2 && diff.added === 2) {
+            const formed = sticksToEq(state.currentSticks);
+            if (formed && getCurrentLevel().solutions.includes(formed)) {
+              setTimeout(() => window.checkMovedSticks(), 220);
+            }
+          }
+        }
+      };
+
+      window.resetSticks = function () {
+        sfxClick();
+        state.selectedStick = null;
+        state.currentSticks = cloneSticks(getCurrentLevel().initialState);
+        renderMatchsticks();
+      };
+
+      window.checkMovedSticks = function () {
+        const diff = getMovedCount();
+        if (diff.removed !== 2 || diff.added !== 2) {
+          showToast('Pindahkan tepat 2 stik dari posisi awal!', 'info');
+          return;
+        }
+        const eq = sticksToEq(state.currentSticks);
+        if (!eq) {
+          registerStrike('Bentuk angka/operator belum valid!');
+          return;
+        }
+        submitAnswer(eq, true);
+      };
+
+      // ============================================================
+      // 8. VALIDASI JAWABAN & PAPAN SOLUSI
+      // ============================================================
+      function normalizeInput(str) {
+        return (str || '').replace(/\s+/g, '').replace(/[×xX*]/g, '').replace(/[–—−]/g, '-');
+      }
+
+      function submitAnswer(rawAnswer, fromSticks = false) {
+        const lvl = getCurrentLevel();
+        const ans = normalizeInput(rawAnswer);
+        if (!ans) return;
+
+        const solIndex = lvl.solutions.indexOf(ans);
+        if (solIndex === -1) {
+          registerStrike(`"${formatEq(ans)}" tidak ada di Papan Solusi!`);
+          return;
+        }
+
+        const solved = getSolvedSet(lvl.id);
+        if (solved.includes(solIndex)) {
+          showToast(`Solusi "${formatEq(ans)}" sudah terbuka! Cari solusi lainnya.`, 'info');
+          if (fromSticks) window.resetSticks();
+          return;
+        }
+
+        // Jawaban BENAR
+        solved.push(solIndex);
+        saveProgress();
+        renderSolutionsBoard();
+        updateHUD();
+
+        const allSolved = solved.length === lvl.solutions.length;
+        if (allSolved) {
+          sfxWinLevel();
+          stopTimer();
+          showToast(`🎉 LUAR BIASA! Semua solusi Soal #${lvl.id} terbuka!`, 'success');
+        } else {
+          sfxCorrect();
+          resetTimer(state.timerRunning);
+          showToast(`✅ BENAR! "${formatEq(ans)}" terbuka di Papan Solusi!`, 'success');
+        }
+
+        if (fromSticks) {
+          state.selectedStick = null;
+          state.currentSticks = cloneSticks(lvl.initialState);
+          renderMatchsticks();
+        }
+      }
+
+      window.handleGuessSubmit = function (event) {
+        if (event) event.preventDefault();
+        const input = document.getElementById('guessInput');
+        const val = input.value.trim();
+        if (!val) return false;
+        submitAnswer(val, false);
+        input.value = '';
+        return false;
+      };
+
+      function renderSolutionsBoard() {
+        const lvl = getCurrentLevel();
+        const solved = getSolvedSet(lvl.id);
+        const board = document.getElementById('solutionsBoard');
+        const title = document.getElementById('boardTitle');
+        const banner = document.getElementById('levelCompleteBanner');
+
+        title.textContent = `📺 PAPAN ${lvl.solutions.length} SOLUSI`;
+
+        board.innerHTML = lvl.solutions.map((sol, idx) => {
+          const isRevealed = solved.includes(idx);
+          return `
+            <div class="slot-card ${isRevealed ? 'revealed' : ''}" onclick="window.revealSolutionAt(${idx})">
+              <div class="slot-inner">
+                <div class="slot-front px-4 justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-slate-950/60 border border-sky-300/60 flex items-center justify-center font-display font-black text-yellow-300 text-lg">${idx + 1}</span>
+                    <span class="font-display font-bold tracking-widest text-sky-200/80 text-sm sm:text-base">SOLUSI #${idx + 1}</span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-sky-200/70">Klik untuk buka</span>
+                </div>
+                <div class="slot-back px-4 justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-slate-900 text-yellow-300 flex items-center justify-center font-display font-black text-lg">${idx + 1}</span>
+                    <span class="font-display font-black tracking-widest text-slate-950 text-xl sm:text-2xl">${formatEq(sol)}</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900/15 font-extrabold text-xs text-slate-900">✓ BENAR</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (solved.length === lvl.solutions.length) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      window.revealSolutionAt = function (idx) {
+        const lvl = getCurrentLevel();
+        const solved = getSolvedSet(lvl.id);
+        if (solved.includes(idx)) return;
+        solved.push(idx);
+        saveProgress();
+        sfxCorrect();
+        renderSolutionsBoard();
+        updateHUD();
+        if (solved.length === lvl.solutions.length) {
+          sfxWinLevel();
+          stopTimer();
+        }
+      };
+
+      window.revealNextSolution = function () {
+        const lvl = getCurrentLevel();
+        const solved = getSolvedSet(lvl.id);
+        for (let i = 0; i < lvl.solutions.length; i++) {
+          if (!solved.includes(i)) {
+            window.revealSolutionAt(i);
+            showToast(`👁 Membuka Solusi #${i + 1}: ${formatEq(lvl.solutions[i])}`, 'info');
+            return;
+          }
+        }
+        showToast('Semua solusi di soal ini sudah terbuka!', 'info');
+      };
+
+      window.revealAllSolutions = function () {
+        const lvl = getCurrentLevel();
+        const solved = getSolvedSet(lvl.id);
+        let opened = 0;
+        for (let i = 0; i < lvl.solutions.length; i++) {
+          if (!solved.includes(i)) {
+            solved.push(i);
+            opened++;
+          }
+        }
+        if (opened > 0) {
+          saveProgress();
+          sfxWinLevel();
+          stopTimer();
+          renderSolutionsBoard();
+          updateHUD();
+          showToast(`✨ Semua ${lvl.solutions.length} solusi dibuka!`, 'success');
+        } else {
+          showToast('Semua solusi sudah terbuka.', 'info');
+        }
+      };
+
+      // ============================================================
+      // 9. HUD & NAVIGASI LEVEL
+      // ============================================================
+      function updateHUD() {
+        const lvl = getCurrentLevel();
+        const solved = getSolvedSet(lvl.id);
+        const tierBadge = document.getElementById('currentTierBadge');
+
+        tierBadge.textContent = `Level ${lvl.tier}`;
+        if (lvl.tier === 1) {
+          tierBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400 text-[10px] font-display font-bold text-emerald-300 uppercase';
+        } else if (lvl.tier === 2) {
+          tierBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400 text-[10px] font-display font-bold text-amber-300 uppercase';
+        } else {
+          tierBadge.className = 'px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400 text-[10px] font-display font-bold text-rose-300 uppercase';
+        }
+
+        document.getElementById('currentLevelNum').textContent = lvl.id;
+        document.getElementById('levelSolvedCount').textContent = solved.length;
+        document.getElementById('levelTotalSolutions').textContent = lvl.solutions.length;
+        document.getElementById('globalSolvedText').textContent = `${countGlobalSolved()}/${TOTAL_GLOBAL_SOLUTIONS}`;
+      }
+
+      function loadLevel(index) {
+        if (index < 0) index = 0;
+        if (index >= LEVELS.length) index = LEVELS.length - 1;
+        state.currentLevelIndex = index;
+        state.selectedStick = null;
+        state.strikes = 0;
+        state.currentSticks = cloneSticks(LEVELS[index].initialState);
+        resetTimer(false);
+        saveProgress();
+        updateStrikesUI();
+        updateHUD();
+        renderMatchsticks();
+        renderSolutionsBoard();
+      }
+
+      window.prevLevel = function () {
+        sfxClick();
+        if (state.currentLevelIndex > 0) {
+          loadLevel(state.currentLevelIndex - 1);
+        } else {
+          loadLevel(LEVELS.length - 1);
+        }
+      };
+
+      window.nextLevel = function () {
+        sfxClick();
+        if (state.currentLevelIndex < LEVELS.length - 1) {
+          loadLevel(state.currentLevelIndex + 1);
+        } else {
+          loadLevel(0);
+        }
+      };
+
+      // ============================================================
+      // 10. MODAL PILIH SOAL (1-300)
+      // ============================================================
+      function renderLevelGrid() {
+        const grid = document.getElementById('levelGrid');
+        const startIdx = (state.modalTier - 1) * 100;
+        const endIdx = Math.min(startIdx + 100, LEVELS.length);
+
+        // Highlight active tab
+        [1, 2, 3].forEach(t => {
+          const tab = document.getElementById(`tabTier${t}`);
+          if (t === state.modalTier) {
+            tab.className = 'px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition cursor-pointer bg-yellow-400 text-slate-950 shadow';
+          } else {
+            tab.className = 'px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-950 text-sky-200 border border-sky-500/30 hover:bg-blue-900';
+          }
+        });
+
+        let html = '';
+        for (let i = startIdx; i < endIdx; i++) {
+          const lvl = LEVELS[i];
+          if (!lvl) continue;
+          const solved = getSolvedSet(lvl.id).length;
+          const total = lvl.solutions.length;
+          const isCurrent = i === state.currentLevelIndex;
+          const isDone = solved === total;
+
+          let cls = 'bg-slate-900/90 border-sky-500/30 text-sky-100 hover:border-yellow-400';
+          if (isDone) cls = 'bg-emerald-900/70 border-emerald-400 text-emerald-200';
+          else if (solved > 0) cls = 'bg-amber-900/50 border-amber-400 text-amber-200';
+          if (isCurrent) cls += ' ring-2 ring-yellow-400';
+
+          html += `
+            <button
+              type="button"
+              onclick="window.selectLevel(${i})"
+              class="rounded-xl border p-2 flex flex-col items-center justify-center transition cursor-pointer ${cls}"
+            >
+              <span class="font-display font-bold text-xs sm:text-sm">#${lvl.id}</span>
+              <span class="text-[10px] opacity-80">${solved}/${total}</span>
+            </button>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      window.selectLevel = function (idx) {
+        sfxClick();
+        loadLevel(idx);
+        window.closeLevelModal();
+      };
+
+      window.openLevelModal = function () {
+        sfxClick();
+        state.modalTier = getCurrentLevel().tier;
+        renderLevelGrid();
+        const modal = document.getElementById('levelModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+
+      window.closeLevelModal = function () {
+        sfxClick();
+        const modal = document.getElementById('levelModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      window.setModalTier = function (tier) {
+        sfxClick();
+        state.modalTier = tier;
+        renderLevelGrid();
+      };
+
+      // ============================================================
+      // 11. MODAL INTRO, RESET, SOUND, START/PAUSE, MANUAL STRIKE
+      // ============================================================
+      window.closeIntro = function () {
+        ensureAudio();
+        sfxClick();
+        const overlay = document.getElementById('introOverlay');
+        overlay.classList.add('hidden');
+      };
+
+      window.openIntro = function () {
+        sfxClick();
+        const overlay = document.getElementById('introOverlay');
+        overlay.classList.remove('hidden');
+      };
+
+      window.toggleSound = function () {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara ON' : 'Suara OFF';
+        if (soundEnabled) sfxClick();
+      };
+
+      window.openResetModal = function () {
+        sfxClick();
+        const modal = document.getElementById('resetModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+
+      window.closeResetModal = function () {
+        sfxClick();
+        const modal = document.getElementById('resetModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      window.confirmResetProgress = function () {
+        sfxStrike();
+        state.solvedByLevel = {};
+        state.strikes = 0;
+        localStorage.removeItem(STORAGE_KEY);
+        window.closeResetModal();
+        loadLevel(0);
+        showToast('🔄 Semua progres berhasil di-reset!', 'info');
+      };
+
+      window.toggleStartPause = function () {
+        ensureAudio();
+        sfxClick();
+        if (state.timerRunning) {
+          stopTimer();
+        } else {
+          startTimer();
+        }
+      };
+
+      window.triggerManualStrike = function () {
+        registerStrike('❌ Salah / Tetot (X)');
+      };
+
+      // ============================================================
+      // 12. INISIALISASI GAME
+      // ============================================================
+      loadProgress();
+      loadLevel(state.currentLevelIndex);
+    })();
+  </script>
+</body>
+</html>
